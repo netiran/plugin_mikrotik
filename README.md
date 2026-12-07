@@ -1,112 +1,99 @@
-# mikrotik
+Win-MTR-2030
+============
 
-This plugin provides support for the MikroTik RouterOS available from
-[MikroTik](https://microtik.com) and other router and switch harware suppliers.
-It is not a replacement for MikroTiks GUI interface, but provides nice Cacti
-Graphs for multiple MikroTik features including, but not limited to:
+Sponsor: [netiran.net](https://netiran.net)
 
-* Automatic Discovery of Cacti Devices that are MikroTik's
+Modified fork of [AD2011/WinMTR](https://github.com/AD2011/WinMTR), with GUI enhancements and rebranding (2026-12-07). Original copyright and GPLv2 notices remain in effect.
 
-* Enhanced Traffic Graphs
+Win-MTR-2030 is a lightweight Windows network diagnostic tool that combines traceroute-style path discovery with continuous ping statistics.
 
-* Graphs of Wireless and PPPoE Users
+This version adds a practical command-line experience similar to Linux `mtr`, per-hop ASN lookup, IPv4/IPv6 selection, and a native Windows GUI with system-following dark mode.
 
-* Table views of Wireless and PPPoE User utilization
+## Features
 
-* Graphs of MikroTik enviornmentals such as temperature and voltage
+- Live CLI mode by default when a target host is passed on the command line
+- In-place terminal refresh with `Ctrl+C` stop support
+- Optional bounded runs with cycle or duration limits
+- Per-hop ASN lookup in CLI, copied text reports, and exported reports
+- IPv4 and IPv6 selection with `-4` and `-6`
+- GUI mode for classic WinMTR usage
+- Native Windows light/dark appearance for the GUI
+- Text and HTML export support
 
-* Viewing of Devices and summary statistics, Users, Queue Trees, Access Points,
-  HotSpots, Interfaces, and Wireless Station information
+## Requirements
 
-## Installation
+- Windows 7 or newer
+- Visual Studio with C++ and MFC support for local builds
+- A modern Windows SDK and C++ toolset
 
-Just like any other Cacti plugin, untar the package to the Cacti plugins
-directory, rename the directory to 'mikrotik', and then from Cacti's Plugin
-Management interface, Install and Enable the plugin.
+## CLI Usage
 
-With this version of mikrotik, we are also including a Device Template Cacti
-Package that includes everything you need to create all the included Cacti
-Graphs for this device type.  To import that package, you must use the Cacti
-'import_package.php' CLI script.  The MikroTik package is included in the
-'templates' sub-directory of the MikroTik plugin.
+WinMTR runs in CLI mode whenever you launch it from a terminal with a target host. Use `--gui` only when you explicitly want the desktop GUI.
 
-Once this is done, you have to configure the mikrotik plugin under Cacti's
-Console Settings option, and then select the 'Mikrotik' tab.  From there, you
-can enable the MikroTik data collection, set the level of parallelization, and
-the various collection frequencies for all of the items that the mikrotik will
-poll over time.
+```text
+Win-MTR-2030.exe google.com
+Win-MTR-2030.exe bgp.tools -4
+Win-MTR-2030.exe bgp.tools -6
+Win-MTR-2030.exe --numeric example.com
+Win-MTR-2030.exe --report-cycles 10 1.1.1.1
+Win-MTR-2030.exe --report-seconds 30 --numeric example.com
+Win-MTR-2030.exe --gui example.com
+```
 
-MikroTik's 'auto-discovery' feature will look for Cacti devices that are
-MikroTiks and recognize them as such.  If you are using a different Cacti Device
-Template for these Devices, you may want to change them to user the new Cacti
-Device Template made exclusively for the MikroTik devices.
+Supported options:
 
-## Bugs and Feature Enhancements
+- `-h`, `--help`: show help
+- `-g`, `--gui`: force GUI mode
+- `-r`, `--report`: run in CLI live-report mode
+- `-c`, `--report-cycles <count>`: stop after a fixed number of cycles
+- `-w`, `--report-seconds <seconds>`: stop after a fixed duration
+- `-i`, `--interval <seconds>`: set probe interval
+- `-s`, `--size <bytes>`: set ICMP payload size
+- `-n`, `--numeric`: disable reverse DNS lookups
+- `-4`, `--ipv4`: force IPv4
+- `-6`, `--ipv6`: force IPv6
 
-Bug and feature enhancements for the mikrotik plugin are handled in GitHub.  If
-you find a first search the Cacti forums for a solution before creating an issue
-in GitHub.
+## GUI Usage
 
-## ChangeLog
+Launching `Win-MTR-2030.exe` without command-line arguments opens the GUI directly without showing a console window.
 
---- 2.4 ---
-* issue: Properly display uptime for Wireless Registrations
+The GUI follows the Windows app light/dark setting where supported, including the main controls, status bar, and results table header.
 
-* issue: Do not log when a device does not have DHCP enabled
+Use this form if you want to open the GUI with a pre-filled target from a terminal:
 
-* issue: Workaround issues with the SNMP client and voltage, 
-  power, ampere and temperature reporting
+```text
+Win-MTR-2030.exe --gui example.com
+```
 
-* feature: Specify a retention time for DHCP Registrations
+## Build
 
---- 2.3 ---
+Open `Win-MTR-2030-src\Win-MTR-2030.sln` in Visual Studio, or build from a Developer PowerShell:
 
-* issue#31: Handle case where 'dhcp' package is not installed
+```powershell
+MSBuild.exe Win-MTR-2030-src\Win-MTR-2030.sln /t:Build /p:Configuration=Release /p:Platform=x64
+```
 
-* issue#32: No Uptime and a non mikrotik device detected
+The release binary is written to:
 
-* issue#35: Login Failure for RouterOS Login method post-v6.43
+```text
+Win-MTR-2030-src\Release_x64\Win-MTR-2030.exe
+```
 
-* feature: PHP 7.2 compatibility
+## Automated Builds and Releases
 
---- 2.2 ---
+- Pull requests targeting `main` build x64 and x86 ZIPs, available as workflow artifacts.
+- Every push to `main`, including a merged pull request, builds both architectures and creates a separate GitHub release tagged `main-build-<run number>` at the exact commit built. Publishing runs only after both builds succeed. Re-running the same workflow run updates that run's release.
+- Pushing a `v*` tag or publishing a release builds and attaches ZIPs to that versioned release.
+- Running the workflow manually on a branch builds artifacts only; running it on a tag also publishes release assets.
 
-* feature: Add DHCP table to view DHCP registrations
+CI uses the Windows Server 2022 runner with Visual Studio 2022 and the `v143` toolset so the compiler and installed MFC libraries match.
 
-* issue#23: The health values are showed without dot
+## Credits
 
-* issue: Undefined offset when attempting to connect to Mikrotik
+- [mtr](https://github.com/traviscross/mtr) by Travis Cross and contributors
+- [WinMTR Official](https://github.com/WinMTR/WinMTR-Official), the Windows port by Dragos Manac
+- [WinMTR Redux](https://github.com/White-Tiger/WinMTR), with IPv6 support extended by White-Tiger
 
-* issue: MikroTik Uptime not reporting correctly
+## License
 
---- 2.1 ---
-
-* issue: Resolve issues when you attempt to sort on reserved word
-
-* issue: Properly remove aged Wireless AP interfaces
-
-* issue: Remove dependency on custom snmp.php module
-
-* feature: Add wireless registrations table view to show all registrations
-
-* feature: Roll out Cacti sort API to support multiple column sort
-
---- 2.0 ---
-
-* issue#10: SQL Error when sorting from the Wireless Aps page
-
-* issue#12: All pages lack navigation
-
-* feature: Support for Cacti 1.0
-
-* feature: Lot's of new features
-
-* feature: Update text domain for i18n
-
---- 1.01 ---
-
-* bug#0002318: Invalid round robin archive
-
---- 1.0 ---
-
-* Initial release
+Win-MTR-2030 is distributed under the GNU General Public License version 2. See [LICENSE](LICENSE).
